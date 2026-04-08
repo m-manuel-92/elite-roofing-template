@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Thank You | Elite Roofing</title>
+  <meta name="robots" content="noindex, nofollow" />
   <script>
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
     n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
@@ -12,10 +13,13 @@
     document,'script','https://connect.facebook.net/en_US/fbevents.js');
     fbq('init', 'YOUR_PIXEL_ID');
     fbq('track', 'PageView');
-    fbq('track', 'CompleteRegistration');
+    // Fire ONE Lead event with event_id for deduplication against CAPI
+    var _eid = '';
+    try { _eid = sessionStorage.getItem('_eventId') || ''; } catch(e) {}
+    fbq('track', 'Lead', {}, { eventID: _eid });
   </script>
   <noscript><img height="1" width="1" style="display:none"
-    src="https://www.facebook.com/tr?id=YOUR_PIXEL_ID&ev=CompleteRegistration&noscript=1"/></noscript>
+    src="https://www.facebook.com/tr?id=YOUR_PIXEL_ID&ev=Lead&noscript=1"/></noscript>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {

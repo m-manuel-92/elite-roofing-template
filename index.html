@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Elite Roofing | Free Roof Estimate — Terre Haute, IN</title>
+  <meta name="robots" content="noindex, nofollow" />
 
   <!-- Facebook Pixel -->
   <script>
@@ -17,6 +18,15 @@
   </script>
   <noscript><img height="1" width="1" style="display:none"
     src="https://www.facebook.com/tr?id=YOUR_PIXEL_ID&ev=PageView&noscript=1"/></noscript>
+  <script>
+    // Tracking context — generated once per page load
+    var _eventId = (typeof crypto !== 'undefined' && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : (Date.now().toString(36) + Math.random().toString(36).slice(2));
+    var _fbclid = new URLSearchParams(location.search).get('fbclid') || '';
+    var _fbp = (document.cookie.match(/(?:^|;\s*)_fbp=([^;]*)/) || [])[1] || '';
+    try { sessionStorage.setItem('_eventId', _eventId); } catch(e) {}
+  </script>
 
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -215,28 +225,6 @@
     }
     .disclaimer a { color: #64748b; }
 
-    /* ── THANK YOU ── */
-    #step-thanks {
-      text-align: center; padding: 36px 24px;
-    }
-    .checkmark {
-      width: 64px; height: 64px;
-      background: #dcfce7; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 16px; font-size: 2rem;
-    }
-    #step-thanks h2 { font-size: 1.4rem; font-weight: 800; color: var(--dark); }
-    #step-thanks p { color: var(--mid); font-size: .95rem; margin-top: 8px; line-height: 1.55; }
-    .call-cta-wrap { margin-top: 20px; }
-    .call-cta {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--blue); color: var(--white);
-      font-weight: 700; font-size: 1.05rem;
-      padding: 14px 28px; border-radius: 50px; text-decoration: none;
-      transition: background .2s;
-    }
-    .call-cta:hover { background: var(--blue-d); }
-
     /* ── BELOW-FOLD SECTIONS ── */
     .section { padding: 56px 20px; max-width: 900px; margin: 0 auto; }
 
@@ -321,6 +309,15 @@
   </style>
 </head>
 <body>
+
+  <!-- Hidden Netlify form — lead backup storage (detected at deploy time) -->
+  <form name="elite-roofing-lead" data-netlify="true" hidden aria-hidden="true">
+    <input name="first_name" /><input name="last_name" />
+    <input name="email" /><input name="phone" />
+    <input name="address" /><input name="project_scope" />
+    <input name="credit_score" /><input name="home_type" />
+    <input name="event_id" /><input name="fbclid" />
+  </form>
 
   <!-- NAV -->
   <nav class="nav" role="banner">
@@ -427,12 +424,14 @@
 
         <!-- STEP 4: Name -->
         <div class="step" id="step-4">
-          <p class="step-q">What is your full name?</p>
+          <p class="step-q">What is your name?</p>
           <div class="input-wrap">
-            <input class="form-input" id="input-name" type="text" placeholder="First &amp; Last Name"
-              autocomplete="name" aria-label="Full name" />
+            <input class="form-input" id="input-fname" type="text" placeholder="First Name"
+              autocomplete="given-name" aria-label="First name" />
+            <input class="form-input" id="input-lname" type="text" placeholder="Last Name"
+              autocomplete="family-name" aria-label="Last name" />
           </div>
-          <button class="cta-btn" onclick="nextText(4,'name')" aria-label="Continue">NEXT →</button>
+          <button class="cta-btn" onclick="nextName()" aria-label="Continue">NEXT →</button>
           <button class="back-link" onclick="goBack(4)" aria-label="Go back">← Back</button>
         </div>
 
@@ -478,19 +477,6 @@
             By submitting, you authorize Elite Roofing &amp; associates to contact you by phone, email, or text.
             <a href="privacy.html">Privacy Policy</a> | <a href="terms.html">Terms</a>
           </p>
-        </div>
-
-        <!-- THANK YOU -->
-        <div class="step" id="step-thanks">
-          <div class="checkmark" aria-hidden="true">✅</div>
-          <h2>You're All Set!</h2>
-          <p>Thanks! A member of the Elite Roofing team will reach out <strong>within minutes</strong> to confirm your FREE inspection and lock in your <strong>$500 Fast-Action Discount</strong>.</p>
-          <div class="call-cta-wrap">
-            <a href="tel:8122347285" class="call-cta" aria-label="Call Elite Roofing now">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
-              Call Now: (812) 234-7285
-            </a>
-          </div>
         </div>
 
       </div>
@@ -609,7 +595,6 @@
     // ── State ──
     const answers = {};
     let currentStep = 1;
-    const TOTAL_STEPS = 7;
 
     const progressPcts = { 1:5, 2:25, 3:40, 4:60, 5:72, 6:84, 7:95 };
 
@@ -622,21 +607,37 @@
 
     function showStep(n) {
       document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
-      const el = document.getElementById('step-' + n) || document.getElementById('step-thanks');
+      const el = document.getElementById('step-' + n);
       if (el) el.classList.add('active');
       setProgress(n);
       currentStep = n;
-      // scroll card into view smoothly on mobile
       el && el.closest('.card') && el.closest('.card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     function choose(step, value) {
       answers['step' + step] = value;
-      // Pixel event on first step
-      if (step === 1) {
-        if (typeof fbq !== 'undefined') fbq('track', 'InitiateCheckout');
-      }
       showStep(step + 1);
+    }
+
+    function nextName() {
+      const fname = document.getElementById('input-fname');
+      const lname = document.getElementById('input-lname');
+      let valid = true;
+      if (!fname.value.trim()) {
+        fname.focus(); fname.style.borderColor = '#ef4444';
+        setTimeout(() => fname.style.borderColor = '', 1200);
+        valid = false;
+      }
+      if (!lname.value.trim()) {
+        if (valid) lname.focus();
+        lname.style.borderColor = '#ef4444';
+        setTimeout(() => lname.style.borderColor = '', 1200);
+        valid = false;
+      }
+      if (!valid) return;
+      answers.first_name = fname.value.trim();
+      answers.last_name  = lname.value.trim();
+      showStep(5);
     }
 
     function nextText(step, field) {
@@ -648,9 +649,6 @@
         return;
       }
       answers[field] = input.value.trim();
-      if (step === 6 && typeof fbq !== 'undefined') {
-        fbq('track', 'Lead');
-      }
       showStep(step + 1);
     }
 
@@ -670,7 +668,7 @@
         });
       }
 
-      // Address autocomplete (Google Maps - add YOUR API key or leave as-is for manual entry)
+      // Address autocomplete (Google Maps — add YOUR API key or leave as-is for manual entry)
       const addrInput = document.getElementById('input-address');
       if (addrInput && window.google && google.maps && google.maps.places) {
         const autocomplete = new google.maps.places.Autocomplete(addrInput, {
@@ -694,42 +692,69 @@
       }
       answers.address = addr.value.trim();
 
-      // Pixel conversion
-      if (typeof fbq !== 'undefined') {
-        fbq('track', 'CompleteRegistration');
-      }
+      const btn = document.getElementById('submit-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Submitting…'; }
 
-      // GHL Webhook
-      const payload = {
-        first_name:   (answers.name || '').split(' ')[0],
-        last_name:    (answers.name || '').split(' ').slice(1).join(' '),
-        email:        answers.email || '',
-        phone:        answers.phone || '',
-        address:      answers.address || '',
-        project_scope: answers.step1 || '',
-        credit_score:  answers.step2 || '',
-        home_type:     answers.step3 || '',
-        source:        'Facebook Lead Form',
-        campaign:      'Elite Roofing — Terre Haute'
-      };
+      // 1. Netlify Forms — lead backup storage
+      const formData = new FormData();
+      formData.append('form-name',     'elite-roofing-lead');
+      formData.append('first_name',    answers.first_name   || '');
+      formData.append('last_name',     answers.last_name    || '');
+      formData.append('email',         answers.email        || '');
+      formData.append('phone',         answers.phone        || '');
+      formData.append('address',       answers.address      || '');
+      formData.append('project_scope', answers.step1        || '');
+      formData.append('credit_score',  answers.step2        || '');
+      formData.append('home_type',     answers.step3        || '');
+      formData.append('event_id',      _eventId);
+      formData.append('fbclid',        _fbclid);
+      fetch('/', { method: 'POST', body: formData }).catch(function() {});
 
+      // 2. GHL Webhook
       fetch('YOUR_GHL_WEBHOOK_URL', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({
+          first_name:    answers.first_name   || '',
+          last_name:     answers.last_name    || '',
+          email:         answers.email        || '',
+          phone:         answers.phone        || '',
+          address:       answers.address      || '',
+          project_scope: answers.step1        || '',
+          credit_score:  answers.step2        || '',
+          home_type:     answers.step3        || '',
+          source:        'Facebook Lead Form',
+          campaign:      'Elite Roofing — Terre Haute',
+          event_id:      _eventId,
+          fbclid:        _fbclid
+        })
       }).catch(function() {});
 
-      // Show thank-you
-      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
-      document.getElementById('step-thanks').classList.add('active');
-      document.getElementById('progressBar').style.width = '100%';
-      document.getElementById('progressLabel').textContent = "You're 100% Complete 🎉";
+      // 3. Meta CAPI relay (server-side conversion tracking)
+      fetch('/meta-capi', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          event_id:          _eventId,
+          fbclid:            _fbclid,
+          fbp:               _fbp,
+          first_name:        answers.first_name || '',
+          last_name:         answers.last_name  || '',
+          email:             answers.email      || '',
+          phone:             answers.phone      || '',
+          address:           answers.address    || '',
+          client_user_agent: navigator.userAgent
+        })
+      }).catch(function() {});
+
+      // Redirect to thank-you page — Lead pixel fires there with matching event_id
+      window.location.href = 'thank-you.html';
     }
 
     // Keyboard: Enter advances text steps
     document.addEventListener('keydown', function(e) {
       if (e.key !== 'Enter') return;
-      if (currentStep === 4) nextText(4, 'name');
+      if (currentStep === 4) nextName();
       else if (currentStep === 5) nextText(5, 'email');
       else if (currentStep === 6) nextText(6, 'phone');
       else if (currentStep === 7) submitForm();
